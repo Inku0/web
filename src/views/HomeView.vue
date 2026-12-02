@@ -9,8 +9,9 @@ const resetAllLikes = async () => {
       method: "PATCH",
       credentials: "include",
     });
+    const data = await response.json();
     if (!response.ok) {
-      throw new Error(`failed to reset likes: (${response.status})`);
+      throw new Error(data.error);
     }
 
     window.location.reload();
@@ -29,8 +30,9 @@ const deleteAllPosts = async () => {
       method: "DELETE",
       credentials: "include",
     });
+    const data = await response.json();
     if (!response.ok) {
-      throw new Error(`failed to delete all posts: (${response})`);
+      throw new Error(data.error);
     }
 
     window.location.reload(); // posts are updated onMounted, so we need to reload

@@ -55,9 +55,8 @@ const signUp = () => {
   fetch("http://localhost:3000/auth/signup", options)
     .then(async (response) => {
       const data = await response.json();
-
       if (!response.ok) {
-        throw new Error(data.error || `login failed with status code ${response.status}`);
+        throw new Error(data.error);
       }
 
       console.log(`user ${data.user_id} signed up successfully`);

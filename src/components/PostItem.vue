@@ -39,11 +39,11 @@ onMounted(async () => {
         credentials: "include",
       }
     );
+    const data = await response.json();
     if (!response.ok) {
-      throw new Error(`failed: ${response.status}`);
+      throw new Error(data.error);
     }
 
-    const data = await response.json();
     userInfo.value = {
       email: data.email,
       profilePic: data.profile_pic,

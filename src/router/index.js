@@ -58,13 +58,13 @@ router.beforeEach(async (to) => {
       credentials: "include",
     });
 
+    const data = await response.json();
     if (!response.ok) {
-      throw new Error("not authenticated");
+      throw new Error(data.error);
     }
 
-    const user = await response.json();
     await store.dispatch("logIn");
-    await store.dispatch("setEmail", user.email);
+    await store.dispatch("setEmail", data.email);
     return true;
   } catch {
     await store.dispatch("logOut");
