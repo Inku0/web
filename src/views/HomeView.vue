@@ -2,11 +2,42 @@
 import ThePosts from "../components/ThePosts.vue";
 import LeftAside from "@/components/LeftAside.vue";
 import RightAside from "@/components/RightAside.vue";
-import {store} from "@/store/store.js";
 
-const resetAllLikes = () => {
-  store.dispatch("resetLikes");
-}
+const resetAllLikes = async () => {
+  try {
+    const response = await fetch("http://localhost:3000/api/posts/likes", {
+      method: "PATCH",
+      credentials: "include",
+    });
+    if (!response.ok) {
+      throw new Error(`failed to reset likes: (${response.status})`);
+    }
+
+    window.location.reload();
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const deleteAllPosts = async () => {
+  if (!confirm("Are you sure you want to delete every post?")) {
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:3000/api/posts", {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!response.ok) {
+      throw new Error(`failed to delete all posts: (${response})`);
+    }
+
+    window.location.reload(); // posts are updated onMounted, so we need to reload
+  } catch (error) {
+    console.error(error);
+  }
+};
 </script>
 
 <template>
@@ -19,7 +50,7 @@ const resetAllLikes = () => {
 
     <div class="bottom-bar">
       <RouterLink class="bottom-bar-btn" to="/add">Add post</RouterLink>
-      <button class="bottom-bar-btn">Delete all posts</button>
+      <button @click="deleteAllPosts" class="bottom-bar-btn">Delete all posts</button>
       <button @click="resetAllLikes" class="bottom-bar-btn">Reset likes</button>
     </div>
   </div>

@@ -61,6 +61,16 @@ app.get('/api/posts', async(req, res) => {
   }
 });
 
+app.delete("/api/posts", async (req, res) => {
+  try {
+    const result = await pool.query("DELETE FROM posts");
+    return res.json({ deleted: result.rowCount });
+  } catch (error) {
+    console.error("failed to delete all posts: ", error);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
 app.post("/api/posts/:id/like", async (req, res) => {
   console.log(`POST /api/posts/${req.params.id}/like`);
   try {
@@ -79,6 +89,16 @@ app.post("/api/posts/:id/like", async (req, res) => {
     return res.json({ likes: result.rows[0].likes });
   } catch (error) {
     console.error("failed to like post: ", error);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
+app.patch("/api/posts/likes", async (req, res) => {
+  try {
+    const result = await pool.query("UPDATE posts SET likes = 0");
+    return res.json({ updated: result.rowCount });
+  } catch (error) {
+    console.error("failed to reset likes: ", error);
     return res.status(500).json({ error: "server error" });
   }
 });
