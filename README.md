@@ -16,6 +16,23 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 
 ## Project Setup
 
+### PostgreSQL
+Install PostgreSQL and get it running with these settings:
+```
+user: "postgres",
+password: "superSecret",
+database: "db",
+host: "localhost",
+port: "5432"
+```
+
+### Backend
+```sh
+node server/server.js
+```
+
+### Dependency resolution
+
 ```sh
 npm install
 ```
