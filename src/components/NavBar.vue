@@ -46,8 +46,6 @@ onBeforeUnmount(() => {
       <ul class="navbar-links">
         <li><RouterLink to="/">Home</RouterLink></li>
         <li>|</li>
-        <li><RouterLink to="/add">Add Post</RouterLink></li>
-        <li>|</li>
         <li><RouterLink to="/contact">Contact</RouterLink></li>
       </ul>
       <div @click.stop class="navbar-pfp">

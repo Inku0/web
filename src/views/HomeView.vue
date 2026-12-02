@@ -19,27 +19,31 @@ const resetAllLikes = () => {
       <RightAside />
     </main>
 
-    <div class="reset-bar">
-      <button @click="resetAllLikes" class="reset-likes-btn">Reset likes</button>
+    <div class="bottom-bar">
+      <RouterLink class="bottom-bar-btn" to="/add">Add post</RouterLink>
+      <button class="bottom-bar-btn">Delete all posts</button>
+      <button @click="resetAllLikes" class="bottom-bar-btn">Reset likes</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.reset-bar {
+.bottom-bar {
   display: flex;
   justify-content: center;
+  gap: 10vw;
   margin-top: 15px;
   margin-bottom: 15px;
 }
 
-.reset-likes-btn {
+.bottom-bar-btn {
   padding: 8px 18px;
   cursor: pointer;
   border-radius: 6px;
   border: none;
   background-color: #8fb3d9;
   color: #111;
-  font-family: "Courier New", Courier, monospace;
+  font-size: 16px;
+  text-decoration: none;
 }
 </style>
