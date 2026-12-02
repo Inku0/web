@@ -20,9 +20,8 @@ const handleLogoutClick = async () => {
       credentials: "include",
     });
 
-    const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error);
+      throw new Error("somehow failed to log out");
     }
 
     await store.dispatch("logOut");
