@@ -1,13 +1,13 @@
 <script setup>
 import PostItem from "./PostItem.vue";
-import { computed } from "vue";
-import { useStore } from "vuex";
+import {useStore} from "vuex";
+import {computed} from "vue";
 
 const store = useStore();
-const posts = computed(() => store.state.posts);
+const posts = computed(() => store.getters.getPosts);
 
 const handleLike = (post) => {
-  post.likes = (post.likes ?? 0) + 1;
+  store.dispatch("likePost", post);
 };
 </script>
 <template>
@@ -20,7 +20,7 @@ const handleLike = (post) => {
       :date="post.date"
       :profile-pic="post.profilePic?.url"
       :body-pic="post.bodyPic?.url"
-      :likes="post.likes ?? 0"
+      :likes="post.likes"
       @like="handleLike(post)"
     >
       <template #post-body>

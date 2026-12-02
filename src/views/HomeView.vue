@@ -7,7 +7,7 @@ import RightAside from "@/components/RightAside.vue";
 const store = useStore();
 
 function resetAllLikes() {
-  store.commit("resetLikes");
+  store.dispatch("resetLikes");
 }
 </script>
 

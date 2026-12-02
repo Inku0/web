@@ -32,11 +32,11 @@ const passwordOk = computed(() => {
     uppercaseOk.value &&
     lowercaseOk.value &&
     numberOk.value &&
-    hasLineOk.value 
+    hasLineOk.value
   );
 });
 
-const passwordNeed = computed(() => {
+const passwordRequirements = computed(() => {
   const needs = [
     { id: 'length', text: '8 to 14 character length', ok: lengthOk.value },
     { id: 'uppercase', text: 'Start with an uppercase letter', ok: uppercaseOk.value },
@@ -51,11 +51,11 @@ const logIn = () => {
   if (!passwordOk.value) {
     return;
   }
-  store.commit("logIn");
-  store.commit("setEmail", email.value);
+  store.dispatch("logIn");
+  store.dispatch("setEmail", email.value);
   const emailAsUsername = email.value.toString().split("@")[0];
-  store.commit("setUsername", emailAsUsername);
-  store.commit("setPassword", password.value);
+  store.dispatch("setUsername", emailAsUsername);
+  store.dispatch("setPassword", password.value);
 };
 </script>
 
@@ -79,12 +79,12 @@ const logIn = () => {
       </label>
 
       <label>
-        <input 
+        <input
           v-model="password"
-          type="password" 
-          placeholder="Password" 
-          name="Password" 
-          required 
+          type="password"
+          placeholder="Password"
+          name="Password"
+          required
         />
       </label>
 
@@ -94,7 +94,7 @@ const logIn = () => {
     <div v-if="password.length > 0 && !passwordOk" class="password-popup">
       <p class="popup-title">Invalid password! Missing requirement:</p>
       <ul class="password-needs">
-        <li v-for="criterion in passwordNeed" :key="criterion.id">
+        <li v-for="criterion in passwordRequirements" :key="criterion.id">
           {{ criterion.text }}
         </li>
       </ul>

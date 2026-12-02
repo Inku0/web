@@ -1,12 +1,12 @@
 <script setup>
-import { RouterLink } from "vue-router";
-import { useStore } from "vuex";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import {RouterLink} from "vue-router";
+import {useStore} from "vuex";
+import {computed, onBeforeUnmount, onMounted, ref} from "vue";
 
 const store = useStore();
-const loggedIn = computed(() => store.state.loggedIn);
-const username = computed(() => store.state.username);
-const email = computed(() => store.state.email);
+const loggedIn = computed(() => store.getters.getLoggedIn);
+const username = computed(() => store.getters.getUsername);
+const email = computed(() => store.getters.getEmail);
 const showDropDown = ref(false);
 
 const handleProfileClick = () => {
@@ -16,24 +16,24 @@ const handleProfileClick = () => {
 };
 
 const handleLogoutClick = () => {
-  store.commit("logOut");
-  store.commit("clearUsername");
-  store.commit("clearEmail");
-  showDropDown.value = false;
+  store.dispatch("logOut");
+  store.dispatch("clearUsername");
+  store.dispatch("clearEmail");
+  hideDropdown();
 };
 
-const handleWindowClick = () => {
+const hideDropdown = () => {
   showDropDown.value = false;
 };
 
 onMounted(() => {
-  window.addEventListener("click", handleWindowClick);
-  window.addEventListener("blur", handleWindowClick);
+  window.addEventListener("click", hideDropdown);
+  window.addEventListener("blur", hideDropdown);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("click", handleWindowClick);
-  window.removeEventListener("blur", handleWindowClick);
+  window.removeEventListener("click", hideDropdown);
+  window.removeEventListener("blur", hideDropdown);
 });
 </script>
 
