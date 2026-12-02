@@ -1,13 +1,13 @@
 import express from "express";
+import jwt from "jsonwebtoken";
 
 import pool, {initializeDB} from "./database/database.js";
 
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import {compare, genSalt, hash} from "bcrypt";
-import pkg from 'jsonwebtoken';
 import {seedDb} from "./database/seed.js";
-const {sign} = pkg;
+const { sign, verify } = jwt;
 
 const port = 3000;
 const app = express();
@@ -18,7 +18,7 @@ app.use(express.json()); // built-in middleware function based on body-parser,pa
 app.use(cookieParser());
 
 const secret = "486837fd62542e7eccf973a25317e83d988ecee5788b"; // very dangerous
-const maxAge = Temporal.Duration.from({ hours: 6 }).seconds; // express expects maxAge in milliseconds!!
+const maxAge = Temporal.Duration.from({ seconds: 3600 }).seconds; // express expects maxAge in milliseconds!!
 const generateJWT = (id) => {
   return sign(
     { id }, secret, {
@@ -30,8 +30,24 @@ const generateJWT = (id) => {
   )
 }
 
+const requireAuth = (req, res, next) => {
+  try {
+    const payload = verify(req.cookies.jwt, secret, {
+      algorithms: ["HS256"],
+      issuer: "PostIt",
+    });
+
+    req.userId = payload.sub;
+    next();
+  } catch {
+    return res.status(401).json({ error: "not authenticated as required" });
+  }
+};
+
 /// HTTP requests
 // status codes: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+
+app.use("/api", requireAuth);
 
 app.get('/api/posts', async(req, res) => {
   console.log("GET /api/posts");
@@ -77,6 +93,31 @@ app.get('/api/users/:id', async(req, res) => {
     return res.json(posts.rows[0]);
   } catch (err) {
     console.error(err.message);
+  }
+});
+
+app.get("/auth/verify", async (req, res) => {
+  try {
+    const payload = verify(req.cookies.jwt, secret, {
+      algorithms: ["HS256"],
+      issuer: "PostIt",
+    });
+
+    const auth = await pool.query(
+      "SELECT id, email FROM users WHERE id = $1",
+      [payload.sub],
+    );
+
+    if (!auth.rowCount) {
+      return res.status(401).json({ error: "not authenticated for verification" });
+    }
+
+    return res.json({
+      user_id: auth.rows[0].id,
+      email: auth.rows[0].email,
+    });
+  } catch {
+    return res.status(401).json({ error: "not authenticated for safety" });
   }
 });
 

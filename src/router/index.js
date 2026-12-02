@@ -4,6 +4,7 @@ import AddPostView from "@/views/AddPostView.vue";
 import ContactView from "@/views/ContactView.vue";
 import LogIn from "@/views/LogIn.vue";
 import SignUp from "@/views/SignUp.vue";
+import {store} from "@/store/store.js";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -12,6 +13,7 @@ const router = createRouter({
       path: "/",
       name: "home",
       component: HomeView,
+      meta: { requireAuth: true },
     },
     {
       path: "/login",
@@ -27,6 +29,7 @@ const router = createRouter({
       path: "/add",
       name: "add",
       component: AddPostView,
+      meta: { requireAuth: true },
     },
     {
       path: "/contact",
@@ -43,6 +46,31 @@ const router = createRouter({
     //   component: () => import('../views/AccountView.vue'),
     // },
   ],
+});
+
+router.beforeEach(async (to) => {
+  if (!to.matched.some((route) => route.meta.requireAuth)) {
+    return true;
+  }
+
+  try {
+    const response = await fetch("http://localhost:3000/auth/verify", {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error("not authenticated");
+    }
+
+    const user = await response.json();
+    await store.dispatch("logIn");
+    await store.dispatch("setEmail", user.email);
+    return true;
+  } catch {
+    await store.dispatch("logOut");
+    await store.dispatch("clearEmail");
+    return { name: "login", query: { redirect: to.fullPath } };
+  }
 });
 
 export default router;

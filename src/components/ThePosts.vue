@@ -5,7 +5,9 @@ import {onMounted, ref} from "vue";
 const posts = ref([]);
 
 onMounted(() => {
-  fetch(`http://localhost:3000/api/posts/`)
+  fetch("http://localhost:3000/api/posts/", {
+    credentials: "include",
+  })
     .then((response) => response.json())
     .then((data) => (posts.value = data))
     .catch((err) => console.error(err.message));
@@ -15,7 +17,10 @@ const handleLike = async (post) => {
   try {
     const response = await fetch(
       `http://localhost:3000/api/posts/${post.id}/like`,
-      { method: "POST" },
+      {
+        credentials: "include",
+        method: "POST",
+      },
     );
 
     const data = await response.json();

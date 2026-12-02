@@ -34,7 +34,10 @@ const userInfo = ref({
 onMounted(async () => {
   try {
     const response = await fetch(
-      `http://localhost:3000/api/users/${encodeURIComponent(props.userId)}`
+      `http://localhost:3000/api/users/${encodeURIComponent(props.userId)}`,
+      {
+        credentials: "include",
+      }
     );
     if (!response.ok) {
       throw new Error(`failed: ${response.status}`);

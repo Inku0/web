@@ -1,9 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
-import { useStore } from "vuex";
 import router from "@/router/index.js";
-
-const store = useStore();
+import {store} from "@/store/store.js";
 
 const email = ref("");
 const password = ref("");

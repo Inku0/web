@@ -1,16 +1,15 @@
 <script setup>
 import { computed, ref } from "vue";
-import { useStore } from "vuex";
+import {store} from "@/store/store.js";
 import router from "@/router/index.js";
 
 const handleSignUpRedirect = () => {
-  router.push({ path: "/signup" });
+  router.push("/signup");
 };
 const shameUser = () => {
   alert("just try to remember it :)");
 };
 
-const store = useStore();
 
 const email = ref("");
 const password = ref("");
@@ -77,7 +76,7 @@ const logIn = async () => {
     console.log(`user ${data.user_id} logged in successfully`);
     await store.dispatch("logIn");
     await store.dispatch("setEmail", email.value);
-    router.push({ path: "/" });
+    router.push("/");
   } catch {
     loginError.value = "Server error, try again later";
   }

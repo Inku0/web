@@ -1,10 +1,8 @@
 <script setup>
-import { useStore } from "vuex";
 import ThePosts from "../components/ThePosts.vue";
 import LeftAside from "@/components/LeftAside.vue";
 import RightAside from "@/components/RightAside.vue";
-
-const store = useStore();
+import {store} from "@/store/store.js";
 
 const resetAllLikes = () => {
   store.dispatch("resetLikes");

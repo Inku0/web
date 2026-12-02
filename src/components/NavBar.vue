@@ -1,10 +1,8 @@
 <script setup>
 import {RouterLink} from "vue-router";
-import {useStore} from "vuex";
 import {computed, onBeforeUnmount, onMounted, ref} from "vue";
 import router from "@/router/index.js";
-
-const store = useStore();
+import {store} from "@/store/store.js";
 
 const loggedIn = computed(() => store.getters.getLoggedIn);
 const email = computed(() => store.getters.getEmail);
@@ -16,11 +14,23 @@ const handleProfileClick = () => {
   }
 };
 
-const handleLogoutClick = () => {
-  store.dispatch("logOut");
-  store.dispatch("clearEmail");
-  hideDropdown();
-  router.push({ path: "/" });
+const handleLogoutClick = async () => {
+  try {
+    const response = await fetch("http://localhost:3000/auth/logout", {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error(`Logout failed (${response.status})`);
+    }
+
+    await store.dispatch("logOut");
+    await store.dispatch("clearEmail");
+    hideDropdown();
+    await router.push("/login");
+  } catch (error) {
+    console.error("server error while trying to log out: ", error);
+  }
 };
 
 const hideDropdown = () => {
@@ -61,7 +71,7 @@ onBeforeUnmount(() => {
         <div v-if="showDropDown" class="dropdown-menu" id="dropdownMenu">
           <p class="user-email" id="dropdownEmail">{{ email }}</p>
           <hr>
-          <a @click="handleLogoutClick" href="#" class="logout-button" id="logoutButton">Logout</a>
+          <button @click="handleLogoutClick" class="logout-button" id="logoutButton">Logout</button>
         </div>
       </div>
     </nav>
@@ -139,11 +149,6 @@ div {
   border-radius: 8px;
   padding: 15px;
   z-index: 9999;
-}
-
-/* Shown when JS adds the '.show' class */
-.dropdown-menu.show {
-  display: block;
 }
 
 .dropdown-menu .user-email {
