@@ -1,8 +1,9 @@
 <script setup>
 import thumbsUp from "@/assets/thumbs-up.png";
+import {onMounted, ref} from "vue";
 
-defineProps({
-  user: {
+const props = defineProps({
+  userId: {
     type: String,
     required: true,
   },
@@ -11,10 +12,6 @@ defineProps({
     required: true,
   },
   date: {
-    type: String,
-    required: true,
-  },
-  profilePic: {
     type: String,
     required: true,
   },
@@ -28,6 +25,30 @@ defineProps({
   },
 });
 defineEmits(["like"]);
+
+const userInfo = ref({
+  email: "",
+  profilePic: ""
+});
+
+onMounted(async () => {
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/users/${encodeURIComponent(props.userId)}`
+    );
+    if (!response.ok) {
+      throw new Error(`failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    userInfo.value = {
+      email: data.email,
+      profilePic: data.profile_pic,
+    };
+  } catch (error) {
+    console.error("failed to load post author's info: ", error);
+  }
+});
 
 const profilePicAltText = (user) => {
   return user + "'s profile picture";
@@ -44,10 +65,10 @@ const imageSrc = (src) => {
       <div>
         <img
           class="user-pfp"
-          v-bind:alt="profilePicAltText(user)"
-          v-bind:src="imageSrc(profilePic)"
+          v-bind:alt="profilePicAltText(userInfo.email)"
+          v-bind:src="imageSrc(userInfo.profilePic)"
         />
-        <h3>{{ user }} is feeling {{ feeling }}</h3>
+        <h3>{{ userInfo.email }} is feeling {{ feeling }}</h3>
       </div>
       <p>{{ date }}</p>
     </div>
@@ -56,7 +77,7 @@ const imageSrc = (src) => {
       <p>
         <slot name="post-body"></slot>
       </p>
-      <img v-if="bodyPic" class="post-pic" v-bind:src="imageSrc(bodyPic)"  alt="Posted image"/>
+      <img v-if="bodyPic" class="post-pic" v-bind:src="imageSrc(bodyPic)" alt="Posted image"/>
     </div>
     <div class="post-footer">
       <button @click="$emit('like')" class="like-btn">

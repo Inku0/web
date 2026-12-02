@@ -1,25 +1,44 @@
 <script setup>
 import PostItem from "./PostItem.vue";
-import {useStore} from "vuex";
-import {computed} from "vue";
+import {onMounted, ref} from "vue";
 
-const store = useStore();
-const posts = computed(() => store.getters.getPosts);
+const posts = ref([]);
 
-const handleLike = (post) => {
-  store.dispatch("likePost", post);
+onMounted(() => {
+  fetch(`http://localhost:3000/api/posts/`)
+    .then((response) => response.json())
+    .then((data) => (posts.value = data))
+    .catch((err) => console.error(err.message));
+})
+
+const handleLike = async (post) => {
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/posts/${post.id}/like`,
+      { method: "POST" },
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "failed to like");
+    }
+
+    post.likes = data.likes;
+  } catch (error) {
+    console.error(error);
+  }
 };
+
 </script>
 <template>
   <div class="posts">
     <PostItem
       v-for="post in posts"
       :key="post.id"
-      :user="post.author"
+      :userId="post.user_id"
       :feeling="post.feeling"
-      :date="post.date"
-      :profile-pic="post.profilePic?.url"
-      :body-pic="post.bodyPic?.url"
+      :date="post.date.split('T')[0]"
+      :body-pic="post.body_pic"
       :likes="post.likes"
       @like="handleLike(post)"
     >

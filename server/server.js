@@ -33,6 +33,53 @@ const generateJWT = (id) => {
 /// HTTP requests
 // status codes: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
 
+app.get('/api/posts', async(req, res) => {
+  console.log("GET /api/posts");
+  try {
+    const posts = await pool.query(
+      "SELECT * FROM posts ORDER BY date DESC, id DESC"
+    );
+    return res.json(posts.rows);
+  } catch (err) {
+    console.error(err.message);
+  }
+});
+
+app.post("/api/posts/:id/like", async (req, res) => {
+  console.log(`POST /api/posts/${req.params.id}/like`);
+  try {
+    const result = await pool.query(
+      `UPDATE posts
+       SET likes = likes + 1
+       WHERE id = $1
+       RETURNING likes`,
+      [req.params.id],
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "post not found" });
+    }
+
+    return res.json({ likes: result.rows[0].likes });
+  } catch (error) {
+    console.error("failed to like post: ", error);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
+app.get('/api/users/:id', async(req, res) => {
+  const { id } = req.params;
+  console.log(`GET /api/users/${id}`);
+  try {
+    const posts = await pool.query(
+      "SELECT email, profile_pic FROM users WHERE id = $1", [id]
+    );
+    return res.json(posts.rows[0]);
+  } catch (err) {
+    console.error(err.message);
+  }
+});
+
 app.post('/auth/signup', async(req, res) => {
   try {
     console.log("received POST /auth/signup");
