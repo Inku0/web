@@ -2,8 +2,10 @@
 import {RouterLink} from "vue-router";
 import {useStore} from "vuex";
 import {computed, onBeforeUnmount, onMounted, ref} from "vue";
+import router from "@/router/index.js";
 
 const store = useStore();
+
 const loggedIn = computed(() => store.getters.getLoggedIn);
 const username = computed(() => store.getters.getUsername);
 const email = computed(() => store.getters.getEmail);
@@ -20,6 +22,7 @@ const handleLogoutClick = () => {
   store.dispatch("clearUsername");
   store.dispatch("clearEmail");
   hideDropdown();
+  router.push({ path: "/" });
 };
 
 const hideDropdown = () => {

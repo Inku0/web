@@ -1,13 +1,10 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useStore } from "vuex";
+import router from "@/router/index.js";
 
-const buttonText = ref("Log in");
-const handleCreateClick = () => {
-  buttonText.value = "Sign up";
-};
-const handleLogInClick = () => {
-  buttonText.value = "Log in";
+const handleSignUpRedirect = () => {
+  router.push({ path: "/signup" });
 };
 const shameUser = () => {
   alert("just try to remember it :)");
@@ -17,7 +14,7 @@ const store = useStore();
 
 const email = ref("");
 const password = ref("");
-const loggedIn = computed(() => store.state.loggedIn);
+const loggedIn = computed(() => store.getters.getLoggedIn);
 
 //All the const for password validation
 const lengthOk = computed(() => password.value.length >= 8 && password.value.length < 15);
@@ -63,10 +60,10 @@ const logIn = () => {
   <form v-if="!loggedIn" @submit.prevent="logIn" action="index.html" method="POST" id="loginForm">
     <div class="container">
       <h1>Welcome to PostIt</h1>
-      <a @click="handleCreateClick" href="#">Create an account</a>
+      <a @click="handleSignUpRedirect">Create an account</a>
+      <br>
       <p>or</p>
-      <br />
-      <a @click="handleLogInClick" href="#">Log in</a>
+      <h2>Log in</h2>
       <label>
         <input
           v-model="email"
@@ -88,7 +85,7 @@ const logIn = () => {
         />
       </label>
 
-      <button type="submit">{{ buttonText }}</button>
+      <button type="submit">Log in</button>
       <a @click="shameUser" href="#">Forgot password</a>
     </div>
     <div v-if="password.length > 0 && !passwordOk" class="password-popup">
