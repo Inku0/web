@@ -1,11 +1,12 @@
 import express from "express";
 
-import pool from "./database/database.js";
+import pool, {initializeDB} from "./database/database.js";
 
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import {compare, genSalt, hash} from "bcrypt";
 import pkg from 'jsonwebtoken';
+import {seedDb} from "./database/seed.js";
 const {sign} = pkg;
 
 const port = 3000;
@@ -91,6 +92,16 @@ app.get('/auth/logout', (req, res) => {
     .send()
 });
 
-app.listen(port, () => {
-  console.log("Server is listening on port " + port)
+const startServer = async () => {
+  if (!(await initializeDB())) {
+    throw new Error("database initialization failed");
+  }
+  await seedDb();
+  app.listen(port, () => {
+    console.log("server is listening on port " + port);
+  });
+};
+
+startServer().catch((error) => {
+  console.error("server startup failed:", error);
 });

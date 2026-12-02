@@ -21,33 +21,30 @@ const createPosts = `
   CREATE TABLE IF NOT EXISTS "posts" (
     "id" SERIAL PRIMARY KEY,
     "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
-    "title" TEXT NOT NULL,
     "feeling" TEXT NOT NULL,
     "date" DATE NOT NULL,
     "body" TEXT NOT NULL,
-    "body_pic" TEXT
-  );
+    "body_pic" TEXT,
+    "likes" INTEGER NOT NULL DEFAULT 0
+ );
 `;
 
 // we need to create the tables, if they don't exist
-const createIfNeeded = async () => {
+export const initializeDB = async () => {
+  const client = await pool.connect();
   try {
-    await pool.connect();
-    await pool.query(createUsers);
-    await pool.query(createPosts);
+    await client.query("BEGIN"); // starts a transaction
+    await client.query(createUsers);
+    await client.query(createPosts);
+    await client.query("COMMIT"); // commits the started transaction
     return true;
   } catch (err) {
+    await client.query("ROLLBACK"); // rolls back any changes made during the transaction
     console.error(err.message);
     return false;
+  } finally {
+    client.release();
   }
 }
-
-createIfNeeded().then(r => {
-  if (r === true) {
-    console.log("if the tables didn't exist, then they do now")
-  } else {
-    console.log("failed to create tables, refer to the error above");
-  }
-});
 
 export default pool;
