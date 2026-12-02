@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "../views/HomeView.vue";
 import AccountView from "@/views/AccountView.vue";
 import AddPostView from "@/views/AddPostView.vue";
+import ContactView from "@/views/ContactView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -20,6 +21,11 @@ const router = createRouter({
       path: "/add",
       name: "add",
       component: AddPostView,
+    },
+    {
+      path: "/contact",
+      name: "contact",
+      component: ContactView,
     },
     // TODO when to use lazy-loading?
     // {

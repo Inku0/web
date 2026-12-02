@@ -1,45 +1,28 @@
 <script setup>
-import { useStore } from "vuex";
-import ThePosts from "../components/ThePosts.vue";
 import LeftAside from "@/components/LeftAside.vue";
 import RightAside from "@/components/RightAside.vue";
-
-const store = useStore();
-
-function resetAllLikes() {
-  store.dispatch("resetLikes");
-}
 </script>
 
 <template>
   <div>
     <main class="container">
       <LeftAside />
-      <ThePosts />
+      <div class="content">
+        <ul class="contact-list">
+          <li>Name: Abc Def</li>
+          <li>E-mail: Abc@Def.org</li>
+          <li>Phone nr: +999 9999 9999</li>
+          <li>Bank Account nr: XZ12 5678 9012 3456</li>
+        </ul>
+      </div>
       <RightAside />
     </main>
-
-    <div class="reset-bar">
-      <button @click="resetAllLikes" class="reset-likes-btn">Reset likes</button>
-    </div>
   </div>
 </template>
 
 <style scoped>
-.reset-bar {
-  display: flex;
-  justify-content: center;
-  margin-top: 15px;
-  margin-bottom: 15px;
-}
-
-.reset-likes-btn {
-  padding: 8px 18px;
-  cursor: pointer;
-  border-radius: 6px;
-  border: none;
-  background-color: #8fb3d9;
-  color: #111;
-  font-family: "Courier New", Courier, monospace;
-}
+  .content {
+    background-color: #c6e0ff;
+    border-radius: 15px;
+  }
 </style>
