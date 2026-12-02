@@ -12,7 +12,7 @@ const { sign, verify } = jwt;
 const port = 3000;
 const app = express();
 
-app.use(cors({ origin: 'http://localhost:8080', credentials: true })); // "credentials: true" to allow cookies to be represented
+app.use(cors({ origin: "http://localhost:8080", credentials: true })); // "credentials: true" to allow cookies to be represented
 app.use(express.json()); // built-in middleware function based on body-parser,parser,
                          // which parses incoming requests that have JSON payloads
 app.use(cookieParser());
@@ -49,7 +49,7 @@ const requireAuth = (req, res, next) => {
 
 app.use("/api", requireAuth);
 
-app.get('/api/posts', async(req, res) => {
+app.get("/api/posts", async(req, res) => {
   console.log("GET /api/posts");
   try {
     const posts = await pool.query(
@@ -58,6 +58,7 @@ app.get('/api/posts', async(req, res) => {
     return res.json(posts.rows);
   } catch (err) {
     console.error(err.message);
+    return res.status(500).json({ error: "server error" });
   }
 });
 
@@ -81,8 +82,8 @@ app.post("/api/posts", async (req, res) => {
     );
 
     return res.status(201).json(result.rows[0]);
-  } catch (error) {
-    console.error("failed to create post: ", error);
+  } catch (err) {
+    console.error(err.message);
     return res.status(500).json({ error: "server error" });
   }
 });
@@ -91,8 +92,8 @@ app.delete("/api/posts", async (req, res) => {
   try {
     const result = await pool.query("DELETE FROM posts");
     return res.json({ deleted: result.rowCount });
-  } catch (error) {
-    console.error("failed to delete all posts: ", error);
+  } catch (err) {
+    console.error(err.msg);
     return res.status(500).json({ error: "server error" });
   }
 });
@@ -113,8 +114,8 @@ app.post("/api/posts/:id/like", async (req, res) => {
     }
 
     return res.json({ likes: result.rows[0].likes });
-  } catch (error) {
-    console.error("failed to like post: ", error);
+  } catch (err) {
+    console.error(err.message);
     return res.status(500).json({ error: "server error" });
   }
 });
@@ -123,22 +124,26 @@ app.patch("/api/posts/likes", async (req, res) => {
   try {
     const result = await pool.query("UPDATE posts SET likes = 0");
     return res.json({ updated: result.rowCount });
-  } catch (error) {
-    console.error("failed to reset likes: ", error);
+  } catch (err) {
+    console.error(err.message);
     return res.status(500).json({ error: "server error" });
   }
 });
 
-app.get('/api/users/:id', async(req, res) => {
+app.get("/api/users/:id", async(req, res) => {
   const { id } = req.params;
   console.log(`GET /api/users/${id}`);
   try {
     const posts = await pool.query(
       "SELECT email, profile_pic FROM users WHERE id = $1", [id]
     );
+    if (posts.rowCount === 0) {
+      return res.status(404).json({ error: "user not found" });
+    }
     return res.json(posts.rows[0]);
   } catch (err) {
     console.error(err.message);
+    return res.status(500).json({ error: "server error" });
   }
 });
 
@@ -162,12 +167,13 @@ app.get("/auth/verify", async (req, res) => {
       user_id: auth.rows[0].id,
       email: auth.rows[0].email,
     });
-  } catch {
-    return res.status(401).json({ error: "not authenticated for safety" });
+  } catch (err) {
+    console.error(err.message);
+    return res.status(500).json({ error: "server error" });
   }
 });
 
-app.post('/auth/signup', async(req, res) => {
+app.post("/auth/signup", async(req, res) => {
   try {
     console.log("received POST /auth/signup");
     const { email, password } = req.body;
@@ -181,7 +187,7 @@ app.post('/auth/signup', async(req, res) => {
     const token = await generateJWT(newId);
     return res
       .status(201) // created
-      .cookie('jwt', token, { maxAge: maxAge * 1000, httpOnly: true })
+      .cookie("jwt", token, { maxAge: maxAge * 1000, httpOnly: true })
       .json({ user_id: newId });
   } catch (err) {
     console.error(err.message);
@@ -191,7 +197,7 @@ app.post('/auth/signup', async(req, res) => {
   }
 });
 
-app.post('/auth/login', async(req, res) => {
+app.post("/auth/login", async(req, res) => {
   try {
     console.log("received POST /auth/login");
     const { email, password } = req.body;
@@ -209,20 +215,21 @@ app.post('/auth/login', async(req, res) => {
     const token = await generateJWT(userId);
     return res
       .status(200) // success
-      .cookie('jwt', token, { maxAge: maxAge * 1000, httpOnly: true })
+      .cookie("jwt", token, { maxAge: maxAge * 1000, httpOnly: true })
       .json({ user_id: userId });
   } catch (err) {
+    console.error(err.message);
     return res
       .status(401)
       .json({ error: err.message });
   }
 });
 
-app.get('/auth/logout', (req, res) => {
-  console.log('received GET /auth/logout, deleting JWT');
+app.get("/auth/logout", (req, res) => {
+  console.log("received GET /auth/logout, deleting JWT");
   return res
     .status(204) // no further content
-    .clearCookie('jwt')
+    .clearCookie("jwt")
     .send()
 });
 
@@ -236,6 +243,6 @@ const startServer = async () => {
   });
 };
 
-startServer().catch((error) => {
-  console.error("server startup failed:", error);
+startServer().catch((err) => {
+  console.error("server startup failed:", err.message);
 });
