@@ -1,6 +1,6 @@
 import express from "express";
 
-import pool from "./database.js";
+import pool from "./database/database.js";
 
 import cors from "cors";
 import cookieParser from "cookie-parser";
