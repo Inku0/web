@@ -1,17 +1,57 @@
-<script setup></script>
+<script setup>
+import { ref } from "vue";
+import router from "@/router/index.js";
+
+const feeling = ref("");
+const body = ref("");
+const errorMessage = ref("");
+
+const handleAddPost = async () => {
+  errorMessage.value = "";
+
+  try {
+    const response = await fetch("http://localhost:3000/api/posts", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        feeling: feeling.value.toString().toLowerCase(),
+        body: body.value,
+      }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error);
+    }
+
+    await router.push("/");
+  } catch (error) {
+    errorMessage.value = error.message;
+  }
+};
+</script>
 
 <template>
-  <form action="index.html">
+  <form @submit.prevent="handleAddPost" action="index.html">
     <div class="container">
       <div class="inputField">
-        <label for="postBody"><b>Post body</b></label>
-        <input type="text" id="postBody" placeholder="textarea" name="Post body" />
+        <label for="feeling"><b>You're feeling: </b></label>
+        <input required type="text" id="feeling" v-model="feeling" placeholder="good!" name="feeling" />
       </div>
 
       <div class="inputField">
-        <label for="File"><b>Select file</b></label>
-        <input type="file" id="File" name="File" />
+        <label for="body"><b>Post body</b></label>
+        <input required type="text" id="body" v-model="body" placeholder="Bla bla bla..." name="body" />
       </div>
+
+      <!-- i honestly can't be bothered to implement actually saving images and stuff -->
+<!--      <div class="inputField">-->
+<!--        <label for="File"><b>Select an image to include</b></label>-->
+<!--        <input type="file" id="File" name="File" />-->
+<!--      </div>-->
+
+      <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
       <button type="submit">Create post</button>
     </div>
   </form>
@@ -24,7 +64,7 @@
   width: 95%;
   flex-direction: row;
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
 }
 .inputField label + input {
   width: 180px;

@@ -61,6 +61,32 @@ app.get('/api/posts', async(req, res) => {
   }
 });
 
+app.post("/api/posts", async (req, res) => {
+  const { feeling, body, bodyPic = null } = req.body;
+
+  if (
+    typeof feeling !== "string" || !feeling.trim() ||
+    typeof body !== "string" || !body.trim() ||
+    (bodyPic !== null && typeof bodyPic !== "string")
+  ) {
+    return res.status(400).json({ error: "feeling and post body are required" });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO posts (user_id, feeling, date, body, body_pic)
+       VALUES ($1, $2, CURRENT_DATE, $3, $4)
+       RETURNING *`,
+      [req.userId, feeling.trim(), body.trim(), bodyPic],
+    );
+
+    return res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("failed to create post: ", error);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
 app.delete("/api/posts", async (req, res) => {
   try {
     const result = await pool.query("DELETE FROM posts");
