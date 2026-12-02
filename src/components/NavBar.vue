@@ -60,6 +60,7 @@ onBeforeUnmount(() => {
         </button>
         <div v-if="showDropDown" class="dropdown-menu" id="dropdownMenu">
           <p class="user-email" id="dropdownEmail">{{ email }}</p>
+          <hr>
           <a @click="handleLogoutClick" href="#" class="logout-button" id="logoutButton">Logout</a>
         </div>
       </div>
@@ -145,15 +146,9 @@ div {
   display: block;
 }
 
-.dropdown-menu .user-name {
+.dropdown-menu .user-email {
   font-weight: 700;
   font-size: 1rem;
-  color: #141515;
-  margin: 0 0 4px 0;
-}
-
-.dropdown-menu .user-email {
-  font-size: 0.85rem;
   color: #141515;
   margin: 0 0 12px 0;
   word-break: break-all;
@@ -163,10 +158,9 @@ div {
   display: block;
   text-decoration: none;
   color: #be1e0d;
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding-top: 8px;
-  border-top: 1px solid #ecf0f1;
+  font-weight: bold;
+  font-size: 1rem;
+  padding: 8px 0 0;
 }
 
 .dropdown-menu .logout-button:hover {
