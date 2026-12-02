@@ -11,7 +11,7 @@ const pool = new Pool({
 const createUsers = `
   CREATE TABLE IF NOT EXISTS "users" (
     "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    "profilePic" TEXT NOT NULL,
+    "profile_pic" TEXT NOT NULL,
     "email" TEXT NOT NULL UNIQUE,
     "password" TEXT NOT NULL
   );
@@ -20,12 +20,12 @@ const createUsers = `
 const createPosts = `
   CREATE TABLE IF NOT EXISTS "posts" (
     "id" SERIAL PRIMARY KEY,
-    "userId" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+    "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
     "title" TEXT NOT NULL,
     "feeling" TEXT NOT NULL,
     "date" DATE NOT NULL,
     "body" TEXT NOT NULL,
-    "bodyPic" TEXT
+    "body_pic" TEXT
   );
 `;
 
@@ -36,8 +36,8 @@ const createIfNeeded = async () => {
     await pool.query(createUsers);
     await pool.query(createPosts);
     return true;
-  } catch (error) {
-    console.error(error.stack);
+  } catch (err) {
+    console.error(err.message);
     return false;
   }
 }
