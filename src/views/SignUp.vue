@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useStore } from "vuex";
+import router from "@/router/index.js";
 
 const store = useStore();
 
@@ -40,6 +41,28 @@ const signUp = () => {
   if (!passwordOk.value) {
     return;
   }
+  const data = {
+    email: email.value,
+    password: password.value,
+  }
+  // should this really be left hard-coded in?
+  fetch("http://localhost:3000/auth/signup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(data),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      console.log("user " + data + " signed up successfully");
+      router.push({ path: "/" });
+    })
+    .catch((e) => {
+      console.error(e);
+    });
+  // TODO is this still needed?
   store.dispatch("logIn");
   store.dispatch("setEmail", email.value);
   const emailAsUsername = email.value.toString().split("@")[0];
