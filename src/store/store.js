@@ -153,7 +153,6 @@ export const store = createStore({
       },
     ],
     loggedIn: false,
-    username: "",
     email: "",
   },
   /*
@@ -163,7 +162,6 @@ export const store = createStore({
    */
   getters: {
     getLoggedIn: (state) => state.loggedIn,
-    getUsername: (state) => state.username,
     getEmail: (state) => state.email,
     getPosts: (state) => state.posts,
   },
@@ -177,9 +175,6 @@ export const store = createStore({
     },
     setLoggedIn(state, payload) {
       state.loggedIn = payload;
-    },
-    setUsername(state, username) {
-      state.username = username;
     },
     setEmail(state, email) {
       state.email = email;
@@ -202,12 +197,6 @@ export const store = createStore({
     },
     logOut(context) {
       context.commit("setLoggedIn", false);
-    },
-    setUsername(context, username) {
-      context.commit("setUsername", username);
-    },
-    clearUsername(context) {
-      context.commit("setUsername", "");
     },
     setEmail(context, email) {
       context.commit("setEmail", email);

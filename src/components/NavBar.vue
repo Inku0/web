@@ -7,7 +7,6 @@ import router from "@/router/index.js";
 const store = useStore();
 
 const loggedIn = computed(() => store.getters.getLoggedIn);
-const username = computed(() => store.getters.getUsername);
 const email = computed(() => store.getters.getEmail);
 const showDropDown = ref(false);
 
@@ -19,7 +18,6 @@ const handleProfileClick = () => {
 
 const handleLogoutClick = () => {
   store.dispatch("logOut");
-  store.dispatch("clearUsername");
   store.dispatch("clearEmail");
   hideDropdown();
   router.push({ path: "/" });
@@ -61,7 +59,6 @@ onBeforeUnmount(() => {
           <img class="user-pfp" id="userPfp" alt="User's profile picture" src="@/assets/me.svg" />
         </button>
         <div v-if="showDropDown" class="dropdown-menu" id="dropdownMenu">
-          <p class="user-name" id="dropdownName">{{ username }}</p>
           <p class="user-email" id="dropdownEmail">{{ email }}</p>
           <a @click="handleLogoutClick" href="#" class="logout-button" id="logoutButton">Logout</a>
         </div>

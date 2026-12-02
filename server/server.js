@@ -34,7 +34,7 @@ const generateJWT = (id) => {
 
 app.post('/auth/signup', async(req, res) => {
   try {
-    console.log("received POST /auth/signup request");
+    console.log("received POST /auth/signup");
     const { email, password } = req.body;
     const salt = await genSalt();
     const bcryptPassword = await hash(password, salt)
@@ -52,19 +52,19 @@ app.post('/auth/signup', async(req, res) => {
     console.error(err.message);
     return res
       .status(400)
-      .send(err.message);
+      .json({ error: err.message });
   }
 });
 
 app.post('/auth/login', async(req, res) => {
   try {
-    console.log("received POST /auth/login request");
+    console.log("received POST /auth/login");
     const { email, password } = req.body;
     const user = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
     if (user.rows.length === 0) {
       return res
         .status(401)
-        .json({error: "Found no user with this email"});
+        .json({error: "This email is not in use"});
     }
     const userId = user.rows[0].id;
     const validPassword = await compare(password, user.rows[0].password);
@@ -79,7 +79,7 @@ app.post('/auth/login', async(req, res) => {
   } catch (err) {
     return res
       .status(401)
-      .send(err.message);
+      .json({ error: err.message });
   }
 });
 

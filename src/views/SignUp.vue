@@ -44,30 +44,32 @@ const signUp = () => {
   const data = {
     email: email.value,
     password: password.value,
-  }
-  // should this really be left hard-coded in?
-  fetch("http://localhost:3000/auth/signup", {
+  };
+  const options = {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     credentials: "include",
     body: JSON.stringify(data),
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      console.log("user " + data + " signed up successfully");
-      router.push({ path: "/" });
+  };
+  // should this really be left hard-coded in?
+  fetch("http://localhost:3000/auth/signup", options)
+    .then(async (response) => {
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || `login failed with status code ${response.status}`);
+      }
+
+      console.log(`user ${data.user_id} signed up successfully`);
+      await store.dispatch("logIn");
+      await store.dispatch("setEmail", email.value);
+      router.push("/");
     })
-    .catch((e) => {
-      console.error(e);
+    .catch((error) => {
+      console.error(error);
     });
-  // TODO is this still needed?
-  store.dispatch("logIn");
-  store.dispatch("setEmail", email.value);
-  const emailAsUsername = email.value.toString().split("@")[0];
-  store.dispatch("setUsername", emailAsUsername);
-  store.dispatch("setPassword", password.value);
 };
 </script>
 

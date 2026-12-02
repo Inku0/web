@@ -14,6 +14,7 @@ const store = useStore();
 
 const email = ref("");
 const password = ref("");
+const loginError = ref("");
 const loggedIn = computed(() => store.getters.getLoggedIn);
 
 //All the const for password validation
@@ -44,15 +45,42 @@ const passwordRequirements = computed(() => {
   return needs.filter(criterion => !criterion.ok);
 });
 
-const logIn = () => {
+const logIn = async () => {
   if (!passwordOk.value) {
     return;
   }
-  store.dispatch("logIn");
-  store.dispatch("setEmail", email.value);
-  const emailAsUsername = email.value.toString().split("@")[0];
-  store.dispatch("setUsername", emailAsUsername);
-  store.dispatch("setPassword", password.value);
+  const data = {
+    email: email.value,
+    password: password.value,
+  };
+  const options = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(data),
+  };
+  // should this URL really be left hard-coded in?
+  try {
+    const response = await fetch("http://localhost:3000/auth/login", options);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      loginError.value =
+        response.status === 401
+          ? "Email or password is incorrect"
+          : "Server error, try again later";
+      return;
+    }
+
+    console.log(`user ${data.user_id} logged in successfully`);
+    await store.dispatch("logIn");
+    await store.dispatch("setEmail", email.value);
+    router.push({ path: "/" });
+  } catch {
+    loginError.value = "Server error, try again later";
+  }
 };
 </script>
 
@@ -86,6 +114,7 @@ const logIn = () => {
       </label>
 
       <button type="submit">Log in</button>
+      <p v-if="loginError" class="login-error" role="alert">{{ loginError }}</p>
       <a @click="shameUser" href="#">Forgot password</a>
     </div>
     <div v-if="password.length > 0 && !passwordOk" class="password-popup">
@@ -125,6 +154,7 @@ const logIn = () => {
   color: rgb(26, 178, 224);
   text-decoration: none;
   margin: 0;
+  cursor: pointer;
 }
 
 .container > p {
@@ -153,12 +183,11 @@ const logIn = () => {
   border: 1px solid rgb(170, 36, 36);
   border-radius: 12px;
   box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.12);
-  padding: 20px;
   z-index: 20;
   text-align: left;
   width: 60%;
   margin: 25px auto;
-  padding-bottom: 25px;
+  padding: 20px 20px 25px;
 }
 .popup-title {
   font-weight: bold;
