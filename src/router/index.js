@@ -4,6 +4,7 @@ import AddPostView from "@/views/AddPostView.vue";
 import ContactView from "@/views/ContactView.vue";
 import LogIn from "@/views/LogIn.vue";
 import SignUp from "@/views/SignUp.vue";
+import PostView from "@/views/PostView.vue";
 import {store} from "@/store/store.js";
 
 const router = createRouter({
@@ -36,6 +37,12 @@ const router = createRouter({
       name: "contact",
       component: ContactView,
     },
+    {
+      path: "/post/:id",
+      name: "post",
+      component: PostView,
+      meta: { requireAuth: true },
+    }
     // TODO when to use lazy-loading?
     // {
     //   path: '/about',
