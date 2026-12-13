@@ -62,7 +62,9 @@ app.get("/api/posts", async(req, res) => {
     return res.json(posts.rows);
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -80,7 +82,9 @@ app.get("/api/posts/:id", async (req, res) => {
     return res.json(result.rows[0]);
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -108,7 +112,9 @@ app.put("/api/posts/:id", async (req, res) => {
     return res.json(result.rows[0]);
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -131,7 +137,9 @@ app.delete("/api/posts/:id", async (req, res) => {
     return res.json({ deleted: true});
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -139,12 +147,10 @@ app.delete("/api/posts/:id", async (req, res) => {
 app.post("/api/posts", async (req, res) => {
   const { feeling, body, bodyPic = null } = req.body;
 
-  if (
-    typeof feeling !== "string" || !feeling.trim() ||
-    typeof body !== "string" || !body.trim() ||
-    (bodyPic !== null && typeof bodyPic !== "string")
-  ) {
-    return res.status(400).json({ error: "feeling and post body are required" });
+  if (!feeling.trim() || !body.trim()) {
+    return res
+      .status(400)
+      .json({ error: "feeling and/or post body is empty" });
   }
 
   try {
@@ -159,7 +165,9 @@ app.post("/api/posts", async (req, res) => {
     return res.status(201).json(result.rows[0]);
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -169,7 +177,9 @@ app.delete("/api/posts", async (req, res) => {
     return res.json({ deleted: result.rowCount });
   } catch (err) {
     console.error(err.msg);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -185,13 +195,17 @@ app.post("/api/posts/:id/like", async (req, res) => {
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ error: "post not found" });
+      return res
+        .status(404)
+        .json({ error: "post not found" });
     }
 
     return res.json({ likes: result.rows[0].likes });
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -201,7 +215,9 @@ app.patch("/api/posts/likes", async (req, res) => {
     return res.json({ updated: result.rowCount });
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
@@ -213,19 +229,25 @@ app.get("/api/users/:id", async(req, res) => {
       "SELECT email, profile_pic FROM users WHERE id = $1", [id]
     );
     if (posts.rowCount === 0) {
-      return res.status(404).json({ error: "user not found" });
+      return res
+        .status(404)
+        .json({ error: "user not found" });
     }
     return res.json(posts.rows[0]);
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: `server error: ${err.message}` });
   }
 });
 
 app.get("/auth/verify", async (req, res) => {
   const token = req.cookies?.jwt;
   if (!token) {
-    return res.status(401).json({ error: "not authenticated" });
+    return res
+      .status(401)
+      .json({ error: "not authenticated (missing JWT cookie)" });
   }
 
   let payload;
@@ -235,17 +257,22 @@ app.get("/auth/verify", async (req, res) => {
       issuer: "PostIt",
     });
   } catch {
-    return res.status(401).json({ error: "not authenticated" });
+    return res
+      .status(401)
+      .json({ error: "not authenticated (incorrect JWT cookie)" });
   }
 
   try {
     const auth = await pool.query(
       "SELECT id, email FROM users WHERE id = $1",
-      [payload.sub],
+      [payload.sub], // sub aka subject
     );
 
     if (!auth.rowCount) {
-      return res.status(401).json({ error: "not authenticated for verification" });
+      // for example when a user's account was deleted after the JWT was issued
+      return res
+        .status(401)
+        .json({ error: "not authenticated (user not found)" });
     }
 
     return res.json({
@@ -254,7 +281,9 @@ app.get("/auth/verify", async (req, res) => {
     });
   } catch (err) {
     console.error(err.message);
-    return res.status(500).json({ error: "server error" });
+    return res
+      .status(500)
+      .json({ error: "server error" });
   }
 });
 
