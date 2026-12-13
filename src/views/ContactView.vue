@@ -24,5 +24,6 @@ import RightAside from "@/components/RightAside.vue";
 .content {
   background-color: rgb(181, 226, 230);
   border-radius: 15px;
+  align-content: center;
 }
 </style>
