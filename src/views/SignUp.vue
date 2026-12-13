@@ -1,23 +1,11 @@
 <script setup>
 import { computed, ref } from "vue";
-import { useStore } from "vuex";
-
-const buttonText = ref("Log in");
-const handleCreateClick = () => {
-  buttonText.value = "Sign up";
-};
-const handleLogInClick = () => {
-  buttonText.value = "Log in";
-};
-const shameUser = () => {
-  alert("just try to remember it :)");
-};
-
-const store = useStore();
+import router from "@/router/index.js";
+import { store } from "@/store/store.js";
 
 const email = ref("");
 const password = ref("");
-const loggedIn = computed(() => store.state.loggedIn);
+const loggedIn = computed(() => store.getters.getLoggedIn);
 
 //All the const for password validation
 const lengthOk = computed(() => password.value.length >= 8 && password.value.length < 15);
@@ -28,45 +16,61 @@ const hasLineOk = computed(() => /_/.test(password.value));
 
 const passwordOk = computed(() => {
   return (
-    lengthOk.value &&
-    uppercaseOk.value &&
-    lowercaseOk.value &&
-    numberOk.value &&
-    hasLineOk.value 
+    lengthOk.value && uppercaseOk.value && lowercaseOk.value && numberOk.value && hasLineOk.value
   );
 });
 
-const passwordNeed = computed(() => {
+const passwordRequirements = computed(() => {
   const needs = [
-    { id: 'length', text: '8 to 14 character length', ok: lengthOk.value },
-    { id: 'uppercase', text: 'Start with an uppercase letter', ok: uppercaseOk.value },
-    { id: 'lowercase', text: 'Contain at least 2 lowercase letters', ok: lowercaseOk.value },
-    { id: 'number', text: 'Contain at least one number', ok: numberOk.value },
-    { id: 'line', text: 'Contain an underscore ("_")', ok: hasLineOk.value }
+    { id: "length", text: "8 to 14 character length", ok: lengthOk.value },
+    { id: "uppercase", text: "Start with an uppercase letter", ok: uppercaseOk.value },
+    { id: "lowercase", text: "Contain at least 2 lowercase letters", ok: lowercaseOk.value },
+    { id: "number", text: "Contain at least one number", ok: numberOk.value },
+    { id: "line", text: 'Contain an underscore ("_")', ok: hasLineOk.value },
   ];
-  return needs.filter(criterion => !criterion.ok);
+  return needs.filter((criterion) => !criterion.ok);
 });
 
-const logIn = () => {
+const signUp = () => {
   if (!passwordOk.value) {
     return;
   }
-  store.commit("logIn");
-  store.commit("setEmail", email.value);
-  const emailAsUsername = email.value.toString().split("@")[0];
-  store.commit("setUsername", emailAsUsername);
-  store.commit("setPassword", password.value);
+  const data = {
+    email: email.value,
+    password: password.value,
+  };
+  const options = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    credentials: "include",
+    body: JSON.stringify(data),
+  };
+  // should this really be left hard-coded in?
+  fetch("http://localhost:3000/auth/signup", options)
+    .then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error);
+      }
+
+      console.log(`user ${data.user_id} signed up successfully`);
+      await store.dispatch("logIn");
+      await store.dispatch("setEmail", email.value);
+      router.push("/");
+    })
+    .catch((error) => {
+      console.error(error);
+    });
 };
 </script>
 
 <template>
-  <form v-if="!loggedIn" @submit.prevent="logIn" action="index.html" method="POST" id="loginForm">
+  <form v-if="!loggedIn" @submit.prevent="signUp" action="index.html" method="POST" id="signUpForm">
     <div class="container">
       <h1>Welcome to PostIt</h1>
-      <a @click="handleCreateClick" href="#">Create an account</a>
-      <p>or</p>
-      <br />
-      <a @click="handleLogInClick" href="#">Log in</a>
+      <h2>Create an account</h2>
       <label>
         <input
           v-model="email"
@@ -79,22 +83,15 @@ const logIn = () => {
       </label>
 
       <label>
-        <input 
-          v-model="password"
-          type="password" 
-          placeholder="Password" 
-          name="Password" 
-          required 
-        />
+        <input v-model="password" type="password" placeholder="Password" name="Password" required />
       </label>
 
-      <button type="submit">{{ buttonText }}</button>
-      <a @click="shameUser" href="#">Forgot password</a>
+      <button type="submit">Sign up</button>
     </div>
     <div v-if="password.length > 0 && !passwordOk" class="password-popup">
       <p class="popup-title">Invalid password! Missing requirement:</p>
       <ul class="password-needs">
-        <li v-for="criterion in passwordNeed" :key="criterion.id">
+        <li v-for="criterion in passwordRequirements" :key="criterion.id">
           {{ criterion.text }}
         </li>
       </ul>
@@ -116,7 +113,7 @@ const logIn = () => {
   margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
-  background-color: rgb(197, 213, 214);
+  background-color: rgb(181, 226, 230);
   gap: 10px;
   border-radius: 30px;
   padding: 20px 10px;

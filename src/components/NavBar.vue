@@ -1,12 +1,11 @@
 <script setup>
 import { RouterLink } from "vue-router";
-import { useStore } from "vuex";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import router from "@/router/index.js";
+import { store } from "@/store/store.js";
 
-const store = useStore();
-const loggedIn = computed(() => store.state.loggedIn);
-const username = computed(() => store.state.username);
-const email = computed(() => store.state.email);
+const loggedIn = computed(() => store.getters.getLoggedIn);
+const email = computed(() => store.getters.getEmail);
 const showDropDown = ref(false);
 
 const handleProfileClick = () => {
@@ -15,25 +14,37 @@ const handleProfileClick = () => {
   }
 };
 
-const handleLogoutClick = () => {
-  store.commit("logOut");
-  store.commit("clearUsername");
-  store.commit("clearEmail");
-  showDropDown.value = false;
+const handleLogoutClick = async () => {
+  try {
+    const response = await fetch("http://localhost:3000/auth/logout", {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      throw new Error("somehow failed to log out");
+    }
+
+    await store.dispatch("logOut");
+    await store.dispatch("clearEmail");
+    hideDropdown();
+    await router.push("/login");
+  } catch (error) {
+    console.error("server error while trying to log out: ", error);
+  }
 };
 
-const handleWindowClick = () => {
+const hideDropdown = () => {
   showDropDown.value = false;
 };
 
 onMounted(() => {
-  window.addEventListener("click", handleWindowClick);
-  window.addEventListener("blur", handleWindowClick);
+  window.addEventListener("click", hideDropdown);
+  window.addEventListener("blur", hideDropdown);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener("click", handleWindowClick);
-  window.removeEventListener("blur", handleWindowClick);
+  window.removeEventListener("click", hideDropdown);
+  window.removeEventListener("blur", hideDropdown);
 });
 </script>
 
@@ -43,7 +54,7 @@ onBeforeUnmount(() => {
       <ul class="navbar-links">
         <li><RouterLink to="/">Home</RouterLink></li>
         <li>|</li>
-        <li><RouterLink to="/add">Add Post</RouterLink></li>
+        <li><RouterLink to="/contact">Contact</RouterLink></li>
       </ul>
       <div @click.stop class="navbar-pfp">
         <RouterLink v-if="!loggedIn" to="/login">
@@ -58,9 +69,9 @@ onBeforeUnmount(() => {
           <img class="user-pfp" id="userPfp" alt="User's profile picture" src="@/assets/me.svg" />
         </button>
         <div v-if="showDropDown" class="dropdown-menu" id="dropdownMenu">
-          <p class="user-name" id="dropdownName">{{ username }}</p>
           <p class="user-email" id="dropdownEmail">{{ email }}</p>
-          <a @click="handleLogoutClick" href="#" class="logout-button" id="logoutButton">Logout</a>
+          <hr />
+          <button @click="handleLogoutClick" class="logout-button" id="logoutButton">Logout</button>
         </div>
       </div>
     </nav>
@@ -71,7 +82,7 @@ onBeforeUnmount(() => {
 nav {
   display: flex;
   justify-content: space-between;
-  background-color: rgb(151, 168, 170);
+  background-color: rgb(132, 189, 201);
   border-radius: 0 0 10px 10px;
 }
 
@@ -96,13 +107,13 @@ div {
     transition: background-color 0.2s ease;
   }
   button {
-    background-color: rgb(151, 168, 170);
+    background-color: rgb(132, 189, 201);
     border: none;
     cursor: pointer;
   }
   a:hover,
   button:hover {
-    background-color: rgb(180, 199, 200);
+    background-color: #c9d8fb;
   }
 }
 
@@ -132,7 +143,7 @@ div {
   right: 0;
   top: 100%;
   margin-top: 8px;
-  background-color: rgb(151, 170, 172);
+  background-color: rgb(132, 189, 201);
   min-width: 200px;
   box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
   border-radius: 8px;
@@ -140,20 +151,9 @@ div {
   z-index: 9999;
 }
 
-/* Shown when JS adds the '.show' class */
-.dropdown-menu.show {
-  display: block;
-}
-
-.dropdown-menu .user-name {
+.dropdown-menu .user-email {
   font-weight: 700;
   font-size: 1rem;
-  color: #141515;
-  margin: 0 0 4px 0;
-}
-
-.dropdown-menu .user-email {
-  font-size: 0.85rem;
   color: #141515;
   margin: 0 0 12px 0;
   word-break: break-all;
@@ -163,10 +163,9 @@ div {
   display: block;
   text-decoration: none;
   color: #be1e0d;
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding-top: 8px;
-  border-top: 1px solid #ecf0f1;
+  font-weight: bold;
+  font-size: 1rem;
+  padding: 8px 0 0;
 }
 
 .dropdown-menu .logout-button:hover {

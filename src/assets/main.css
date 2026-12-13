@@ -6,7 +6,7 @@
 
 @media (hover: hover) {
   a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
+    background-color: hsla(238, 37%, 50%, 0.2);
   }
 }
 
@@ -15,7 +15,7 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: rgb(216, 234, 240);
+  background-color: rgb(208, 234, 239);
   font-family: "Courier New", Courier, monospace;
 }
 
@@ -43,7 +43,7 @@ footer {
 /* the previous three rulesets are for keeping the footer at the bottom of the page */
 
 aside {
-  background-color: rgb(174, 189, 197);
+  background-color: rgb(178, 213, 220);
   font-family: "Courier New", Courier, monospace;
   border-radius: 10px;
   flex: 2;
@@ -52,10 +52,14 @@ aside {
 
 .right-aside {
   flex: 2;
-  background-color: rgb(151, 168, 170);
+  background-color: rgb(178, 213, 220);
   border-radius: 10px;
 }
-
+.left-aside {
+  flex: 2;
+  background-color: rgb(178, 213, 220);
+  border-radius: 10px;
+}
 .container {
   display: flex;
   box-sizing: border-box;
@@ -74,7 +78,7 @@ aside {
 }
 
 .container > a {
-  color: rgb(26, 178, 224);
+  color: rgb(229, 179, 188);
   text-decoration: none;
   margin: 0;
 }

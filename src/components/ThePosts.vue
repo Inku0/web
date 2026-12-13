@@ -1,32 +1,60 @@
 <script setup>
 import PostItem from "./PostItem.vue";
-import { computed } from "vue";
-import { useStore } from "vuex";
+import { onMounted, ref } from "vue";
+import router from "@/router/index.js";
 
-const store = useStore();
-const posts = computed(() => store.state.posts);
+const posts = ref([]);
 
-const handleLike = (post) => {
-  post.likes = (post.likes ?? 0) + 1;
+onMounted(() => {
+  fetch("http://localhost:3000/api/posts/", {
+    credentials: "include",
+  })
+    .then((response) => response.json())
+    .then((data) => (posts.value = data))
+    .catch((err) => console.error(err.message));
+});
+
+const handleLike = async (post) => {
+  try {
+    const response = await fetch(`http://localhost:3000/api/posts/${post.id}/like`, {
+      credentials: "include",
+      method: "POST",
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "failed to like");
+    }
+
+    post.likes = data.likes;
+  } catch (error) {
+    console.error(error);
+  }
 };
 </script>
 <template>
   <div class="posts">
-    <PostItem
-      v-for="post in posts"
-      :key="post.id"
-      :user="post.author"
-      :feeling="post.feeling"
-      :date="post.date"
-      :profile-pic="post.profilePic?.url"
-      :body-pic="post.bodyPic?.url"
-      :likes="post.likes ?? 0"
-      @like="handleLike(post)"
-    >
-      <template #post-body>
-        {{ post.body }}
-      </template>
-    </PostItem>
+    <div v-for="post in posts" :key="post.id" class="post-wrapper">
+      <PostItem
+        :key="post.id"
+        :userId="post.user_id"
+        :feeling="post.feeling"
+        :date="post.date.split('T')[0]"
+        :body-pic="post.body_pic"
+        :likes="post.likes"
+        @select="
+          () => {
+            console.log('clicked', post);
+            router.push(`/post/${post.id}`);
+          }
+        "
+        @like="handleLike(post)"
+      >
+        <template #post-body>
+          {{ post.body }}
+        </template>
+      </PostItem>
+    </div>
 
     <p v-if="!posts.length">No posts available.</p>
   </div>
@@ -35,11 +63,15 @@ const handleLike = (post) => {
 <style scoped>
 .posts {
   flex: 6;
-  background-color: rgb(174, 189, 197);
+  background-color: #c9d8fb;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 15px;
   padding: 15px;
+}
+
+.post-wrapper {
+  cursor: pointer;
 }
 </style>
