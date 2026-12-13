@@ -75,12 +75,12 @@ const deleteAllPosts = async () => {
   background-color: #a4b9e9;
   color: #111111;
   font-size: 16px;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   text-decoration: none;
   transition: background-color 0.2s ease;
 }
 
 .bottom-bar-btn:hover {
-  background-color:#c9d8fb ;
+  background-color: #c9d8fb;
 }
 </style>

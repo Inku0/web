@@ -12,7 +12,7 @@ const { sign, verify } = jwt;
 const port = 3000;
 const app = express();
 
-app.use(cors({ origin:"http://localhost:8080", credentials: true })); // "credentials: true" to allow cookies to be represented
+app.use(cors({ origin: "http://localhost:8080", credentials: true })); // "credentials: true" to allow cookies to be represented
 app.use(express.json()); // built-in middleware function based on body-parser,parser,
                          // which parses incoming requests that have JSON payloads
 app.use(cookieParser());

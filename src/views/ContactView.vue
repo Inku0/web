@@ -21,8 +21,8 @@ import RightAside from "@/components/RightAside.vue";
 </template>
 
 <style scoped>
-  .content {
-    background-color: rgb(181, 226, 230);
-    border-radius: 15px;
-  }
+.content {
+  background-color: rgb(181, 226, 230);
+  border-radius: 15px;
+}
 </style>

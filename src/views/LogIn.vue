@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
-import {store} from "@/store/store.js";
+import { store } from "@/store/store.js";
 import router from "@/router/index.js";
 
 const handleSignUpRedirect = () => {
@@ -9,7 +9,6 @@ const handleSignUpRedirect = () => {
 const shameUser = () => {
   alert("just try to remember it :)");
 };
-
 
 const email = ref("");
 const password = ref("");
@@ -25,23 +24,19 @@ const hasLineOk = computed(() => /_/.test(password.value));
 
 const passwordOk = computed(() => {
   return (
-    lengthOk.value &&
-    uppercaseOk.value &&
-    lowercaseOk.value &&
-    numberOk.value &&
-    hasLineOk.value
+    lengthOk.value && uppercaseOk.value && lowercaseOk.value && numberOk.value && hasLineOk.value
   );
 });
 
 const passwordRequirements = computed(() => {
   const needs = [
-    { id: 'length', text: '8 to 14 character length', ok: lengthOk.value },
-    { id: 'uppercase', text: 'Start with an uppercase letter', ok: uppercaseOk.value },
-    { id: 'lowercase', text: 'Contain at least 2 lowercase letters', ok: lowercaseOk.value },
-    { id: 'number', text: 'Contain at least one number', ok: numberOk.value },
-    { id: 'line', text: 'Contain an underscore ("_")', ok: hasLineOk.value }
+    { id: "length", text: "8 to 14 character length", ok: lengthOk.value },
+    { id: "uppercase", text: "Start with an uppercase letter", ok: uppercaseOk.value },
+    { id: "lowercase", text: "Contain at least 2 lowercase letters", ok: lowercaseOk.value },
+    { id: "number", text: "Contain at least one number", ok: numberOk.value },
+    { id: "line", text: 'Contain an underscore ("_")', ok: hasLineOk.value },
   ];
-  return needs.filter(criterion => !criterion.ok);
+  return needs.filter((criterion) => !criterion.ok);
 });
 
 const logIn = async () => {
@@ -88,7 +83,7 @@ const logIn = async () => {
     <div class="container">
       <h1>Welcome to PostIt</h1>
       <a @click="handleSignUpRedirect">Create an account</a>
-      <br>
+      <br />
       <p>or</p>
       <h2>Log in</h2>
       <label>
@@ -103,13 +98,7 @@ const logIn = async () => {
       </label>
 
       <label>
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Password"
-          name="Password"
-          required
-        />
+        <input v-model="password" type="password" placeholder="Password" name="Password" required />
       </label>
 
       <button type="submit">Log in</button>

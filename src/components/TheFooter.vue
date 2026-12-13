@@ -1,10 +1,11 @@
-<script setup>
-</script>
+<script setup></script>
 
 <template>
   <footer>
-    <p>&copy; 2026 PostIt. All rights reserved.
-      Any attempts to copy our design will be met with hostile and aggressive (legal) action >:[[ .</p>
+    <p>
+      &copy; 2026 PostIt. All rights reserved. Any attempts to copy our design will be met with
+      hostile and aggressive (legal) action >:[[ .
+    </p>
   </footer>
 </template>
 

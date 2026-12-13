@@ -3,7 +3,7 @@
 <template>
   <aside class="right-aside">
     <!--  TODO this should use <slot>  -->
-          <!--  TODO this should use <slot>  -->
+    <!--  TODO this should use <slot>  -->
     <h1>Put your ad here too!</h1>
     <p>
       Like trust me bro! <br />

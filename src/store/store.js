@@ -1,4 +1,4 @@
-import {createStore} from "vuex";
+import { createStore } from "vuex";
 
 export const store = createStore({
   state: {
@@ -36,5 +36,5 @@ export const store = createStore({
       context.commit("setEmail", "");
     },
   },
-  strict: true
+  strict: true,
 });

@@ -1,11 +1,11 @@
-import {createRouter, createWebHistory} from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "../views/HomeView.vue";
 import AddPostView from "@/views/AddPostView.vue";
 import ContactView from "@/views/ContactView.vue";
 import LogIn from "@/views/LogIn.vue";
 import SignUp from "@/views/SignUp.vue";
 import PostView from "@/views/PostView.vue";
-import {store} from "@/store/store.js";
+import { store } from "@/store/store.js";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),

@@ -1,6 +1,6 @@
 <script setup>
 import thumbsUp from "@/assets/thumbs-up.png";
-import {onMounted, ref} from "vue";
+import { onMounted, ref } from "vue";
 
 const props = defineProps({
   userId: {
@@ -28,7 +28,7 @@ const emit = defineEmits(["like", "select"]);
 
 const userInfo = ref({
   email: "",
-  profilePic: ""
+  profilePic: "",
 });
 
 onMounted(async () => {
@@ -37,7 +37,7 @@ onMounted(async () => {
       `http://localhost:3000/api/users/${encodeURIComponent(props.userId)}`,
       {
         credentials: "include",
-      }
+      },
     );
     const data = await response.json();
     if (!response.ok) {
@@ -59,13 +59,24 @@ const profilePicAltText = (user) => {
 
 const imageSrc = (src) => {
   if (!src) return "";
-  try{ return new URL(src, import.meta.url).href;}
-  catch { return src;}
+  try {
+    return new URL(src, import.meta.url).href;
+  } catch {
+    return src;
+  }
 };
 </script>
 
 <template>
-  <article class="post" @click="() => { console.log('article clicked in PostItem'); emit('select'); }">
+  <article
+    class="post"
+    @click="
+      () => {
+        console.log('article clicked in PostItem');
+        emit('select');
+      }
+    "
+  >
     <div class="post-header">
       <div>
         <img
@@ -82,7 +93,7 @@ const imageSrc = (src) => {
       <p>
         <slot name="post-body"></slot>
       </p>
-      <img v-if="bodyPic" class="post-pic" v-bind:src="imageSrc(bodyPic)" alt="Posted image"/>
+      <img v-if="bodyPic" class="post-pic" v-bind:src="imageSrc(bodyPic)" alt="Posted image" />
     </div>
     <div class="post-footer">
       <button @click.stop="$emit('like')" class="like-btn">

@@ -40,7 +40,8 @@ async function handleUpdate() {
     });
     if (res.status === 403) {
       alert("not authorized to edit post");
-      return;}
+      return;
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     router.push("/");
   } catch (err) {
@@ -56,7 +57,8 @@ async function handleDelete() {
     });
     if (res.status === 403) {
       alert("not authorized to delete post");
-      return;}
+      return;
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     router.push("/");
   } catch (err) {
@@ -74,17 +76,11 @@ async function handleDelete() {
 
       <div class="field-row">
         <label for="post-feeling">Feeling</label>
-        <textarea id="post-feeling"
-          v-model="feeling"
-          placeholder="You're feeling"
-        />
+        <textarea id="post-feeling" v-model="feeling" placeholder="You're feeling" />
       </div>
       <div class="field-row">
         <label for="post-body">Body</label>
-        <textarea id="post-body"
-          v-model="body"
-          placeholder="The body text"
-        />
+        <textarea id="post-body" v-model="body" placeholder="The body text" />
       </div>
       <div class="actions">
         <button type="button" class="btn" @click="handleUpdate">Update</button>
@@ -135,7 +131,7 @@ async function handleDelete() {
   border: none;
   border-radius: 8px;
   background-color: white;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
   box-sizing: border-box;
   field-sizing: content;
 }
@@ -153,11 +149,10 @@ async function handleDelete() {
   color: rgb(17, 17, 17);
   cursor: pointer;
   transition: background-color 0.2s ease;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: "Courier New", Courier, monospace;
 }
 
 .btn:hover {
-  background-color:#c9d8fb ;
-  
+  background-color: #c9d8fb;
 }
 </style>

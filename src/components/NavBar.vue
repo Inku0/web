@@ -1,8 +1,8 @@
 <script setup>
-import {RouterLink} from "vue-router";
-import {computed, onBeforeUnmount, onMounted, ref} from "vue";
+import { RouterLink } from "vue-router";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import router from "@/router/index.js";
-import {store} from "@/store/store.js";
+import { store } from "@/store/store.js";
 
 const loggedIn = computed(() => store.getters.getLoggedIn);
 const email = computed(() => store.getters.getEmail);
@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
         </button>
         <div v-if="showDropDown" class="dropdown-menu" id="dropdownMenu">
           <p class="user-email" id="dropdownEmail">{{ email }}</p>
-          <hr>
+          <hr />
           <button @click="handleLogoutClick" class="logout-button" id="logoutButton">Logout</button>
         </div>
       </div>

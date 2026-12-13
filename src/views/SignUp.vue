@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import router from "@/router/index.js";
-import {store} from "@/store/store.js";
+import { store } from "@/store/store.js";
 
 const email = ref("");
 const password = ref("");
@@ -16,23 +16,19 @@ const hasLineOk = computed(() => /_/.test(password.value));
 
 const passwordOk = computed(() => {
   return (
-    lengthOk.value &&
-    uppercaseOk.value &&
-    lowercaseOk.value &&
-    numberOk.value &&
-    hasLineOk.value
+    lengthOk.value && uppercaseOk.value && lowercaseOk.value && numberOk.value && hasLineOk.value
   );
 });
 
 const passwordRequirements = computed(() => {
   const needs = [
-    { id: 'length', text: '8 to 14 character length', ok: lengthOk.value },
-    { id: 'uppercase', text: 'Start with an uppercase letter', ok: uppercaseOk.value },
-    { id: 'lowercase', text: 'Contain at least 2 lowercase letters', ok: lowercaseOk.value },
-    { id: 'number', text: 'Contain at least one number', ok: numberOk.value },
-    { id: 'line', text: 'Contain an underscore ("_")', ok: hasLineOk.value }
+    { id: "length", text: "8 to 14 character length", ok: lengthOk.value },
+    { id: "uppercase", text: "Start with an uppercase letter", ok: uppercaseOk.value },
+    { id: "lowercase", text: "Contain at least 2 lowercase letters", ok: lowercaseOk.value },
+    { id: "number", text: "Contain at least one number", ok: numberOk.value },
+    { id: "line", text: 'Contain an underscore ("_")', ok: hasLineOk.value },
   ];
-  return needs.filter(criterion => !criterion.ok);
+  return needs.filter((criterion) => !criterion.ok);
 });
 
 const signUp = () => {
@@ -87,13 +83,7 @@ const signUp = () => {
       </label>
 
       <label>
-        <input
-          v-model="password"
-          type="password"
-          placeholder="Password"
-          name="Password"
-          required
-        />
+        <input v-model="password" type="password" placeholder="Password" name="Password" required />
       </label>
 
       <button type="submit">Sign up</button>
