@@ -123,7 +123,7 @@ const signUp = () => {
   margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
-  background-color: rgb(197, 213, 214);
+  background-color: rgb(181, 226, 230);
   gap: 10px;
   border-radius: 30px;
   padding: 20px 10px;

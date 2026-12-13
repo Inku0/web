@@ -1,7 +1,9 @@
 <script setup>
 import PostItem from "./PostItem.vue";
 import {onMounted, ref} from "vue";
+import {useRouter} from "vue-router";
 
+const router = useRouter();
 const posts = ref([]);
 
 onMounted(() => {
@@ -38,22 +40,20 @@ const handleLike = async (post) => {
 <template>
   <div class="posts">
     <div v-for="post in posts" :key="post.id" class="post-wrapper">
-    <RouterLink :to=" { name: 'post', params: {id: post.id } }" class="post-link">
     <PostItem
-      v-for="post in posts"
       :key="post.id"
       :userId="post.user_id"
       :feeling="post.feeling"
       :date="post.date.split('T')[0]"
       :body-pic="post.body_pic"
       :likes="post.likes"
+      @select="() => { console.log('clicked', post); router.push(`/post/${post.id}`); }"
       @like="handleLike(post)"
     >
       <template #post-body>
         {{ post.body }}
       </template>
     </PostItem>
-    </RouterLink>
     </div>
 
     <p v-if="!posts.length">No posts available.</p>
@@ -63,11 +63,15 @@ const handleLike = async (post) => {
 <style scoped>
 .posts {
   flex: 6;
-  background-color: rgb(174, 189, 197);
+  background-color: #c9d8fb;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
   gap: 15px;
   padding: 15px;
+}
+
+.post-wrapper {
+  cursor: pointer;
 }
 </style>

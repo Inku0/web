@@ -12,7 +12,7 @@ const { sign, verify } = jwt;
 const port = 3000;
 const app = express();
 
-app.use(cors({ origin: "http://localhost:8080", credentials: true })); // "credentials: true" to allow cookies to be represented
+app.use(cors({ origin:"http://localhost:8080", credentials: true })); // "credentials: true" to allow cookies to be represented
 app.use(express.json()); // built-in middleware function based on body-parser,parser,
                          // which parses incoming requests that have JSON payloads
 app.use(cookieParser());
@@ -24,13 +24,17 @@ const generateJWT = (id) => {
     { id }, secret, {
       expiresIn: maxAge,
       issuer: "PostIt",
-      subject: id,
+      subject: String(id),
       algorithm: "HS256",
     }
   )
 }
 
 const requireAuth = (req, res, next) => {
+  const token = req.cookies?.jwt;
+  if (!token) {
+    return res.status(401).json({ error: "not authenticated as required" });
+  }
   try {
     const payload = verify(req.cookies.jwt, secret, {
       algorithms: ["HS256"],
@@ -61,6 +65,76 @@ app.get("/api/posts", async(req, res) => {
     return res.status(500).json({ error: "server error" });
   }
 });
+
+app.get("/api/posts/:id", async (req, res) => {
+  const postId = Number(req.params.id);
+  console.log(`GET /api/posts/${req.params.id}`);
+  try {
+    const result = await pool.query(
+      "SELECT * FROM posts WHERE id = $1",
+      [postId]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "post not found" });
+    }
+    return res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err.message);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
+app.put("/api/posts/:id", async (req, res) => {
+  const postId = Number(req.params.id);
+  const {body, feeling} = req.body;
+  const userId = req.userId;
+  try {
+    const existing = await pool.query(
+      "SELECT user_id FROM posts WHERE id = $1",
+      [postId]
+    );
+    if (existing.rows[0].user_id !== userId) {
+      console.log("not authorized");
+      return res.status(403).json({ error: "not authorized" });
+    }
+    if (existing.rowCount === 0) {
+      return res.status(404).json({ error: "post not found" });
+    }
+    const result = await pool.query(
+      "UPDATE posts SET body = $1, feeling = $2 WHERE id = $3 RETURNING *",
+      [body, feeling, postId]
+    );
+    console.log("updated post");
+    return res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err.message);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
+app.delete("/api/posts/:id", async (req, res) => {
+  const postId = Number(req.params.id);
+  const userId = req.userId;
+  try {
+    const existing = await pool.query(
+      "SELECT user_id FROM posts WHERE id = $1",
+      [postId]
+    );
+    if (existing.rows[0].user_id !== userId) {
+      return res.status(403).json({ error: "not authorized" });
+    }
+    if (existing.rowCount === 0) {
+      return res.status(404).json({ error: "post not found" });
+    }
+    await pool.query("DELETE FROM posts WHERE id = $1", [postId]);
+    console.log("deleted post");
+    return res.json({ deleted: true});
+  } catch (err) {
+    console.error(err.message);
+    return res.status(500).json({ error: "server error" });
+  }
+});
+
 
 app.post("/api/posts", async (req, res) => {
   const { feeling, body, bodyPic = null } = req.body;
@@ -148,6 +222,10 @@ app.get("/api/users/:id", async(req, res) => {
 });
 
 app.get("/auth/verify", async (req, res) => {
+  const token = req.cookies?.jwt;
+  if (!token) {
+    return res.status(401).json({ error: "not authenticated" });
+  }
   try {
     const payload = verify(req.cookies.jwt, secret, {
       algorithms: ["HS256"],

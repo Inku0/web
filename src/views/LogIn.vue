@@ -141,7 +141,7 @@ const logIn = async () => {
   margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
-  background-color: rgb(197, 213, 214);
+  background-color: rgb(181, 226, 230);
   gap: 10px;
   border-radius: 30px;
   padding: 20px 10px;
@@ -150,7 +150,7 @@ const logIn = async () => {
 }
 
 .container > a {
-  color: rgb(26, 178, 224);
+  color: rgb(13, 152, 195);
   text-decoration: none;
   margin: 0;
   cursor: pointer;

@@ -1,80 +1,163 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
 
-const post = ref(null);
+const postId = route.params.id;
+const body = ref("");
+const feeling = ref("");
+const bodyPic = ref(null);
 const loading = ref(true);
-const error = ref(null);
 
 onMounted(async () => {
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/posts/${route.params.id}`,
-      {
-        credentials: "include",
-      }
-    );
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to load post");
-    }
-    post.value = data;
+    const res = await fetch(`http://localhost:3000/api/posts/${postId}`, {
+      credentials: "include",
+    });
+    const post = await res.json();
+    body.value = post.body ?? "";
+    feeling.value = post.feeling ?? "";
+    bodyPic.value = post.body_pic ?? null;
   } catch (err) {
-    error.value = err.message;
+    console.error("failed to load post:", err);
   } finally {
     loading.value = false;
   }
 });
+
+async function handleUpdate() {
+  try {
+    const res = await fetch(`http://localhost:3000/api/posts/${postId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        body: body.value,
+        feeling: feeling.value,
+      }),
+    });
+    if (res.status === 403) {
+      alert("not authorized to edit post");
+      return;}
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    router.push("/");
+  } catch (err) {
+    console.error("updating post failed:", err);
+  }
+}
+
+async function handleDelete() {
+  try {
+    const res = await fetch(`http://localhost:3000/api/posts/${postId}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (res.status === 403) {
+      alert("not authorized to delete post");
+      return;}
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    router.push("/");
+  } catch (err) {
+    console.error("failed to delete post:", err);
+  }
+}
 </script>
 
 <template>
-  <section class="post-detail">
-    <button type="button" class="back-button" @click="router.push('/')">
-    </button>
-
+  <div class="container">
+    <h2>A Post</h2>
     <p v-if="loading">Loading...</p>
-    <p v-else-if="error">{{ error }}</p>
+    <template v-else>
+      <img v-if="bodyPic" :src="bodyPic" alt="Post image" class="post-image" />
 
-    <article v-else-if="post" class="post-card">
-      <div class="post-meta">
-        <span>User #{{ post.user_id }}</span>
-        <span v-if="post.feeling">Feeling: {{ post.feeling }}</span>
-        <span v-if="post.date">{{ post.date.split("T")[0] }}</span>
+      <div class="field-row">
+        <label for="post-feeling">Feeling</label>
+        <textarea id="post-feeling"
+          v-model="feeling"
+          placeholder="You're feeling"
+        />
       </div>
-
-      <img
-        v-if="post.body_pic"
-        :src="post.body_pic"
-        alt="Post image"
-        class="post-img"
-      />
-
-      <p class="post-body">{{ post.body }}</p>
-
-      <p class="post-likes">Likes: {{ post.likes }}</p>
-    </article>
-
-  </section>
+      <div class="field-row">
+        <label for="post-body">Body</label>
+        <textarea id="post-body"
+          v-model="body"
+          placeholder="The body text"
+        />
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" @click="handleUpdate">Update</button>
+        <button type="button" class="btn" @click="handleDelete">Delete</button>
+      </div>
+    </template>
+  </div>
 </template>
 
 <style scoped>
-.post-detail {
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 20px;
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px 18px;
+  border-radius: 10px;
+  background-color: #b3c5ee;
+  box-sizing: border-box;
+  margin-bottom: 20px;
 }
 
-.post-img {
+.container h2 {
+  margin: 0;
+  font-size: medium;
+}
+
+.post-image {
   max-width: 100%;
+  max-height: 240px;
+  object-fit: cover;
   border-radius: 8px;
-  margin: 12px 0;
 }
 
-.post-body {
-  white-space: pre-line;
-  margin: 12px 0;
+.field-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+}
+
+.field-row textarea {
+  flex: 1;
+  min-height: 30px;
+  padding: 6px 6px;
+  border: none;
+  border-radius: 8px;
+  background-color: white;
+  font-family: 'Courier New', Courier, monospace;
+  box-sizing: border-box;
+  field-sizing: content;
+}
+
+.actions {
+  display: flex;
+  gap: 14px;
+}
+
+.btn {
+  padding: 8px 22px;
+  border: none;
+  border-radius: 8px;
+  background-color: rgb(143, 179, 232);
+  color: rgb(17, 17, 17);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.btn:hover {
+  background-color:#c9d8fb ;
+  
 }
 </style>

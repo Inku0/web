@@ -79,7 +79,7 @@ const handleAddPost = async () => {
   margin-top: 20px;
   margin-left: auto;
   margin-right: auto;
-  background-color: rgb(197, 213, 214);
+  background-color: #a4b9e9;
   gap: 10px;
   border-radius: 30px;
   padding: 20px 10px;
@@ -88,7 +88,7 @@ const handleAddPost = async () => {
 }
 
 .container > a {
-  color: rgb(26, 178, 224);
+  color: #a4b9e9;
   text-decoration: none;
   margin: 0;
 }

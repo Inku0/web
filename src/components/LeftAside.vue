@@ -7,7 +7,7 @@
     <p>
       Really fair prices! <br />
       Call: +372234567 <br />
-      email: ads123@gmail.com <br />
+      email: cat_ads@gmail.com <br />
     </p>
   </aside>
 </template>

@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
 nav {
   display: flex;
   justify-content: space-between;
-  background-color: rgb(151, 168, 170);
+  background-color: rgb(132, 189, 201);
   border-radius: 0 0 10px 10px;
 }
 
@@ -107,13 +107,13 @@ div {
     transition: background-color 0.2s ease;
   }
   button {
-    background-color: rgb(151, 168, 170);
+    background-color: rgb(132, 189, 201);
     border: none;
     cursor: pointer;
   }
   a:hover,
   button:hover {
-    background-color: rgb(180, 199, 200);
+    background-color: #c9d8fb;
   }
 }
 
@@ -143,7 +143,7 @@ div {
   right: 0;
   top: 100%;
   margin-top: 8px;
-  background-color: rgb(151, 170, 172);
+  background-color: rgb(132, 189, 201);
   min-width: 200px;
   box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
   border-radius: 8px;

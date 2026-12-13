@@ -24,7 +24,7 @@ const props = defineProps({
     default: 0,
   },
 });
-defineEmits(["like"]);
+const emit = defineEmits(["like", "select"]);
 
 const userInfo = ref({
   email: "",
@@ -58,12 +58,14 @@ const profilePicAltText = (user) => {
 };
 
 const imageSrc = (src) => {
-  return new URL(src, import.meta.url).href;
+  if (!src) return "";
+  try{ return new URL(src, import.meta.url).href;}
+  catch { return src;}
 };
 </script>
 
 <template>
-  <article class="post">
+  <article class="post" @click="() => { console.log('article clicked in PostItem'); emit('select'); }">
     <div class="post-header">
       <div>
         <img
@@ -83,7 +85,7 @@ const imageSrc = (src) => {
       <img v-if="bodyPic" class="post-pic" v-bind:src="imageSrc(bodyPic)" alt="Posted image"/>
     </div>
     <div class="post-footer">
-      <button @click="$emit('like')" class="like-btn">
+      <button @click.stop="$emit('like')" class="like-btn">
         <img v-bind:src="thumbsUp" alt="Like" class="thumbs-icon" />
       </button>
       <span class="like-count">{{ likes }} likes</span>
@@ -139,13 +141,13 @@ const imageSrc = (src) => {
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 4;
   display: flex;
   align-items: center;
 }
 
 .thumbs-icon {
-  width: 24px; /* Muuda suurust vastavalt vajadusele (nt 20px või 24px) */
+  width: 24px;
   height: auto;
 }
 

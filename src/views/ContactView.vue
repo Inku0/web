@@ -9,9 +9,9 @@ import RightAside from "@/components/RightAside.vue";
       <LeftAside />
       <div class="content">
         <ul class="contact-list">
-          <li>Name: Abc Def</li>
-          <li>E-mail: Abc@Def.org</li>
-          <li>Phone nr: +999 9999 9999</li>
+          <li>Name: A Cat Company</li>
+          <li>E-mail: a_cat_company@cats.org</li>
+          <li>Phone nr: +372234567</li>
           <li>Bank Account nr: XZ12 5678 9012 3456</li>
         </ul>
       </div>
@@ -22,7 +22,7 @@ import RightAside from "@/components/RightAside.vue";
 
 <style scoped>
   .content {
-    background-color: #c6e0ff;
+    background-color: rgb(181, 226, 230);
     border-radius: 15px;
   }
 </style>
