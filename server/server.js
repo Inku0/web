@@ -93,12 +93,12 @@ app.put("/api/posts/:id", async (req, res) => {
       "SELECT user_id FROM posts WHERE id = $1",
       [postId]
     );
+    if (existing.rowCount === 0) {
+      return res.status(404).json({ error: "post not found" });
+    }
     if (existing.rows[0].user_id !== userId) {
       console.log("not authorized");
       return res.status(403).json({ error: "not authorized" });
-    }
-    if (existing.rowCount === 0) {
-      return res.status(404).json({ error: "post not found" });
     }
     const result = await pool.query(
       "UPDATE posts SET body = $1, feeling = $2 WHERE id = $3 RETURNING *",
@@ -120,11 +120,11 @@ app.delete("/api/posts/:id", async (req, res) => {
       "SELECT user_id FROM posts WHERE id = $1",
       [postId]
     );
-    if (existing.rows[0].user_id !== userId) {
-      return res.status(403).json({ error: "not authorized" });
-    }
     if (existing.rowCount === 0) {
       return res.status(404).json({ error: "post not found" });
+    }
+    if (existing.rows[0].user_id !== userId) {
+      return res.status(403).json({ error: "not authorized" });
     }
     await pool.query("DELETE FROM posts WHERE id = $1", [postId]);
     console.log("deleted post");
@@ -148,6 +148,7 @@ app.post("/api/posts", async (req, res) => {
   }
 
   try {
+    // how does CURRENT_DATE handle timezones?
     const result = await pool.query(
       `INSERT INTO posts (user_id, feeling, date, body, body_pic)
        VALUES ($1, $2, CURRENT_DATE, $3, $4)
@@ -226,12 +227,18 @@ app.get("/auth/verify", async (req, res) => {
   if (!token) {
     return res.status(401).json({ error: "not authenticated" });
   }
+
+  let payload;
   try {
-    const payload = verify(req.cookies.jwt, secret, {
+    payload = verify(token, secret, {
       algorithms: ["HS256"],
       issuer: "PostIt",
     });
+  } catch {
+    return res.status(401).json({ error: "not authenticated" });
+  }
 
+  try {
     const auth = await pool.query(
       "SELECT id, email FROM users WHERE id = $1",
       [payload.sub],
@@ -268,9 +275,15 @@ app.post("/auth/signup", async(req, res) => {
       .cookie("jwt", token, { maxAge: maxAge * 1000, httpOnly: true })
       .json({ user_id: newId });
   } catch (err) {
+    // https://www.postgresql.org/docs/current/errcodes-appendix.html
+    if (err.code === "23505") {
+      return res
+        .status(409)
+        .json({ error: err.message || "e-mail already in use" });
+    }
     console.error(err.message);
     return res
-      .status(400)
+      .status(500)
       .json({ error: err.message });
   }
 });
@@ -283,12 +296,14 @@ app.post("/auth/login", async(req, res) => {
     if (user.rows.length === 0) {
       return res
         .status(401)
-        .json({error: "This email is not in use"});
+        .json({error: "invalid e-mail or password"});
     }
     const userId = user.rows[0].id;
     const validPassword = await compare(password, user.rows[0].password);
     if (!validPassword) {
-      return res.status(401).json({error: "Incorrect password"});
+      return res
+        .status(401)
+        .json({error: "invalid e-mail or password"});
     }
     const token = await generateJWT(userId);
     return res
@@ -298,7 +313,7 @@ app.post("/auth/login", async(req, res) => {
   } catch (err) {
     console.error(err.message);
     return res
-      .status(401)
+      .status(500)
       .json({ error: err.message });
   }
 });

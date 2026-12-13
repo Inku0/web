@@ -1,9 +1,9 @@
 <script setup>
-import { onMounted, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import {onMounted, ref} from "vue";
+import {useRoute} from "vue-router";
+import router from "@/router/index.js";
 
 const route = useRoute();
-const router = useRouter();
 
 const postId = route.params.id;
 const body = ref("");
@@ -27,7 +27,7 @@ onMounted(async () => {
   }
 });
 
-async function handleUpdate() {
+const handleUpdate = async () => {
   try {
     const res = await fetch(`http://localhost:3000/api/posts/${postId}`, {
       method: "PUT",
@@ -42,14 +42,16 @@ async function handleUpdate() {
       alert("not authorized to edit post");
       return;
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
     router.push("/");
   } catch (err) {
-    console.error("updating post failed:", err);
+    console.error("updating post failed: ", err);
   }
 }
 
-async function handleDelete() {
+const handleDelete = async () => {
   try {
     const res = await fetch(`http://localhost:3000/api/posts/${postId}`, {
       method: "DELETE",
@@ -59,10 +61,12 @@ async function handleDelete() {
       alert("not authorized to delete post");
       return;
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
     router.push("/");
   } catch (err) {
-    console.error("failed to delete post:", err);
+    console.error("failed to delete post: ", err);
   }
 }
 </script>

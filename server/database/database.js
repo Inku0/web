@@ -1,4 +1,4 @@
-import {Pool} from "pg";
+import { Pool, types } from "pg";
 
 const pool = new Pool({
   user: "postgres",
@@ -7,6 +7,10 @@ const pool = new Pool({
   host: "localhost",
   port: "5432"
 });
+
+// tells the postgres library to keep DATE objects as strings,
+// instead of converting them to JS Dates
+types.setTypeParser(types.builtins.DATE, (value) => value);
 
 const createUsers = `
   CREATE TABLE IF NOT EXISTS "users" (
