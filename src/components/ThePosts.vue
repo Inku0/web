@@ -37,6 +37,8 @@ const handleLike = async (post) => {
 </script>
 <template>
   <div class="posts">
+    <div v-for="post in posts" :key="post.id" class="post-wrapper">
+    <RouterLink :to=" { name: 'post', params: {id: post.id } }" class="post-link">
     <PostItem
       v-for="post in posts"
       :key="post.id"
@@ -51,6 +53,8 @@ const handleLike = async (post) => {
         {{ post.body }}
       </template>
     </PostItem>
+    </RouterLink>
+    </div>
 
     <p v-if="!posts.length">No posts available.</p>
   </div>

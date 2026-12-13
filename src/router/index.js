@@ -42,7 +42,7 @@ const router = createRouter({
       name: "post",
       component: PostView,
       meta: { requireAuth: true },
-    }
+    },
     // TODO when to use lazy-loading?
     // {
     //   path: '/about',
